@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>实数PK·平方根立方根大作战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免拖动干扰，不影响按钮点击 */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #c2e0ff 0%, #9ac2e0 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', '圆体', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 20px;
+        }
+
+        /* 主游戏面板 - 清新淡蓝风格 */
+        .game-container {
+            max-width: 1500px;
+            width: 100%;
+            background: rgba(240, 248, 255, 0.5);
+            backdrop-filter: blur(3px);
+            border-radius: 60px;
+            padding: 20px 28px 32px;
+            box-shadow: 0 25px 40px rgba(0, 20, 40, 0.2);
+            transition: all 0.2s;
+        }
+
+        /* 顶部工具栏 */
+        .toolbar {
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 80px;
+            padding: 12px 28px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-group {
+            background: #eef4fc;
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 1px 2px #fff, 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-group label {
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #1a5d7a;
+        }
+
+        select, .ctrl-btn, .speed-area input {
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .ctrl-btn {
+            background: #2c7da0;
+            color: white;
+            min-width: 46px;
+            text-align: center;
+            transition: 0.05s linear;
+        }
+        .ctrl-btn:active { transform: scale(0.94); }
+
+        .speed-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        input[type="range"] { width: 150px; }
+
+        .start-btn {
+            background: #0f6b3a;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 800;
+            padding: 8px 32px;
+            border-radius: 48px;
+            border: none;
+            box-shadow: 0 5px 0 #074d29;
+            cursor: pointer;
+            transition: 0.07s linear;
+        }
+        .start-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #074d29; }
+
+        /* 双人对战区 */
+        .arena {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        /* 玩家卡片 */
+        .player-card {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 48px;
+            padding: 20px 22px 28px;
+            backdrop-filter: blur(3px);
+            box-shadow: 0 15px 25px rgba(0, 20, 40, 0.2);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .player-name {
+            font-size: 2rem;
+            font-weight: 900;
+            text-align: center;
+            background: white;
+            border-radius: 60px;
+            padding: 8px 0;
+            color: #1f6390;
+            letter-spacing: 2px;
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: 900;
+            text-align: center;
+            background: #e2f0ff;
+            border-radius: 50px;
+            width: 130px;
+            margin: 10px auto;
+            padding: 4px 0;
+            color: #0c4e6e;
+            box-shadow: inset 0 1px 5px #0001, 0 5px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 下落区域 */
+        .fall-zone {
+            position: relative;
+            background: #cde3f7;
+            border-radius: 44px;
+            margin: 20px 0;
+            height: 260px;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: inset 0 0 0 2px #8db3d0, 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .question {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: fit-content;
+            max-width: 92%;
+            background: #fffae6;
+            padding: 14px 28px;
+            border-radius: 80px;
+            font-size: 2rem;
+            font-weight: 800;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            border-left: 12px solid #f7b05e;
+            color: #1e3a5f;
+            pointer-events: none;
+            font-family: 'Courier New', '等线', monospace;
+        }
+
+        /* 答案输入区 */
+        .answer-panel {
+            margin-top: 12px;
+        }
+        .input-preview {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            text-align: center;
+            letter-spacing: 3px;
+            color: #004070;
+            border: 2px solid #bdd4ff;
+            min-height: 78px;
+        }
+
+        .numpad {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 0 8px;
+        }
+        .num-btn {
+            background: #f3f9ff;
+            border: none;
+            font-size: 1.9rem;
+            font-weight: 800;
+            width: 70px;
+            padding: 8px 0;
+            border-radius: 50px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: 0.03s linear;
+            color: #2c3e66;
+        }
+        .num-btn:active { transform: scale(0.92); background: #e2edff; }
+        .submit-btn {
+            background: #2c7da0;
+            color: white;
+            font-size: 1.6rem;
+            font-weight: bold;
+            padding: 12px 0;
+            border-radius: 50px;
+            width: 100%;
+            border: none;
+            margin-top: 8px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .clear-btn {
+            background: #caddf0;
+            color: #1f4e6e;
+            font-size: 1.2rem;
+            width: auto;
+            padding: 6px 18px;
+        }
+
+        /* 胜利高亮 & 失败阴影 */
+        .winner-glow {
+            background: radial-gradient(circle at 30% 30%, #fff3b0, #ffec87);
+            box-shadow: 0 0 0 5px gold, 0 0 0 12px #ffdd88;
+            transition: 0.2s;
+        }
+        .loser-shade {
+            background: rgba(90, 90, 90, 0.55) !important;
+            backdrop-filter: blur(3px);
+            position: relative;
+        }
+        .loser-shade::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(70, 70, 70, 0.4);
+            pointer-events: none;
+            border-radius: 48px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 28px;
+            font-weight: bold;
+            color: #1b5c7c;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 880px) {
+            .num-btn { width: 55px; font-size: 1.5rem; }
+            .question { font-size: 1.3rem; padding: 8px 16px; }
+            .player-name { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="toolbar">
+        <div class="control-group">
+            <label>📐 运算模式</label>
+            <select id="modeSelect">
+                <option value="sqrt">√ 平方根</option>
+                <option value="cbrt">∛ 立方根</option>
+                <option value="add">➕ 加法</option>
+                <option value="sub">➖ 减法</option>
+                <option value="mixRoot">🎲 平方根+立方根(混合)</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>⏱️ 倒计时</label>
+            <button class="ctrl-btn" id="timerMinus">-</button>
+            <span id="timerDisplay" style="font-size: 1.8rem; font-weight: 800; width: 70px; text-align: center;">60</span>
+            <button class="ctrl-btn" id="timerPlus">+</button>
+        </div>
+        <div class="control-group speed-area">
+            <label>💨 下落速度</label>
+            <input type="range" id="speedSlider" min="30" max="160" value="85" step="5">
+            <span id="speedValue" style="font-weight: bold;">85</span> px/s
+        </div>
+        <button class="start-btn" id="battleBtn">🏁 比赛开始</button>
+    </div>
+
+    <div class="arena">
+        <!-- 左：玩家1 -->
+        <div class="player-card" id="cardP1">
+            <div class="player-name">🔥 红方 · 勇士</div>
+            <div class="score" id="scoreP1">0</div>
+            <div class="fall-zone" id="fallZone1">
+                <div class="question" id="question1">√49</div>
+            </div>
+            <div class="answer-panel">
+                <div class="input-preview" id="inputPreview1">_</div>
+                <div class="numpad" data-player="1">
+                    <button class="num-btn" data-digit="7">7</button>
+                    <button class="num-btn" data-digit="8">8</button>
+                    <button class="num-btn" data-digit="9">9</button>
+                    <button class="num-btn" data-digit="4">4</button>
+                    <button class="num-btn" data-digit="5">5</button>
+                    <button class="num-btn" data-digit="6">6</button>
+                    <button class="num-btn" data-digit="1">1</button>
+                    <button class="num-btn" data-digit="2">2</button>
+                    <button class="num-btn" data-digit="3">3</button>
+                    <button class="num-btn" data-digit="0">0</button>
+                    <button class="num-btn" data-digit="-">-</button>
+                    <button class="num-btn clear-btn" data-clear="1">🗑️ 清空</button>
+                </div>
+                <button class="submit-btn" data-submit="1">✔ 提交答案</button>
+            </div>
+        </div>
+
+        <!-- 右：玩家2 -->
+        <div class="player-card" id="cardP2">
+            <div class="player-name">💧 蓝方 · 智者</div>
+            <div class="score" id="scoreP2">0</div>
+            <div class="fall-zone" id="fallZone2">
+                <div class="question" id="question2">∛-8</div>
+            </div>
+            <div class="answer-panel">
+                <div class="input-preview" id="inputPreview2">_</div>
+                <div class="numpad" data-player="2">
+                    <button class="num-btn" data-digit="7">7</button>
+                    <button class="num-btn" data-digit="8">8</button>
+                    <button class="num-btn" data-digit="9">9</button>
+                    <button class="num-btn" data-digit="4">4</button>
+                    <button class="num-btn" data-digit="5">5</button>
+                    <button class="num-btn" data-digit="6">6</button>
+                    <button class="num-btn" data-digit="1">1</button>
+                    <button class="num-btn" data-digit="2">2</button>
+                    <button class="num-btn" data-digit="3">3</button>
+                    <button class="num-btn" data-digit="0">0</button>
+                    <button class="num-btn" data-digit="-">-</button>
+                    <button class="num-btn clear-btn" data-clear="2">🗑️ 清空</button>
+                </div>
+                <button class="submit-btn" data-submit="2">✔ 提交答案</button>
+            </div>
+        </div>
+    </div>
+    <footer>✨ 正确+1分并刷新题目；触底或未答不得分并出新题 | 左右题目绝不重复 | 负数输入: 先按“-”再按数字</footer>
+</div>
+
+<script>
+    // ---------- 游戏核心状态 ----------
+    let gameActive = false;            // 对战中
+    let animFrameId = null;
+    let lastTimestamp = 0;
+    let countdownInterval = null;
+    let remainingSeconds = 60;
+
+    // 全局配置
+    let currentMode = "mixRoot";      // sqrt, cbrt, add, sub, mixRoot
+    let fallSpeed = 85;               // px/秒
+    let settingTimer = 60;
+
+    // 玩家数据结构
+    const players = {
+        1: {
+            score: 0,
+            currentQ: null,          // { text, answer }
+            posY: 0,
+            zoneHeight: 260,
+            questionDiv: null,
+            zone: null,
+            inputStr: "",
+            previewSpan: null,
+            card: null
+        },
+        2: {
+            score: 0,
+            currentQ: null,
+            posY: 0,
+            zoneHeight: 260,
+            questionDiv: null,
+            zone: null,
+            inputStr: "",
+            previewSpan: null,
+            card: null
+        }
+    };
+
+    // DOM 元素
+    const modeSelect = document.getElementById('modeSelect');
+    const timerMinus = document.getElementById('timerMinus');
+    const timerPlus = document.getElementById('timerPlus');
+    const timerDisplaySpan = document.getElementById('timerDisplay');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedValSpan = document.getElementById('speedValue');
+    const battleBtn = document.getElementById('battleBtn');
+
+    const scoreP1Span = document.getElementById('scoreP1');
+    const scoreP2Span = document.getElementById('scoreP2');
+    const cardP1 = document.getElementById('cardP1');
+    const cardP2 = document.getElementById('cardP2');
+
+    // ---------- 题目生成器 (完全平方数/完全立方数/加减/混合根式) ----------
+    // 平方根候选 (非负完全平方数)
+    const sqrtPool = [0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196];
+    // 立方根候选 (包含负数)
+    const cbrtPool = [-27, -8, -1, 0, 1, 8, 27, 64, 125, 216];
+
+    function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 根据给定模式生成一个题目 (保证结果为整数或精确值)
+    function generateQuestionByMode(mode) {
+        let text = "";
+        let answer = 0;
+        if (mode === "sqrt") {
+            const val = sqrtPool[Math.floor(Math.random() * sqrtPool.length)];
+            text = `√${val}`;
+            answer = Math.sqrt(val);
+        } 
+        else if (mode === "cbrt") {
+            const val = cbrtPool[Math.floor(Math.random() * cbrtPool.length)];
+            if (val < 0) text = `∛(${val})`;
+            else text = `∛${val}`;
+            answer = Math.cbrt(val);
+        }
+        else if (mode === "add") {
+            let a = randomInt(-20, 20);
+            let b = randomInt(-20, 20);
+            text = `${a} + ${b}`;
+            answer = a + b;
+        }
+        else if (mode === "sub") {
+            let a = randomInt(-20, 20);
+            let b = randomInt(-20, 20);
+            text = `${a} - ${b}`;
+            answer = a - b;
+        }
+        else if (mode === "mixRoot") {
+            // 随机平方根或立方根 (各50%)
+            const isSqrt = Math.random() < 0.5;
+            if (isSqrt) {
+                const val = sqrtPool[Math.floor(Math.random() * sqrtPool.length)];
+                text = `√${val}`;
+                answer = Math.sqrt(val);
+            } else {
+                const val = cbrtPool[Math.floor(Math.random() * cbrtPool.length)];
+                if (val < 0) text = `∛(${val})`;
+                else text = `∛${val}`;
+                answer = Math.cbrt(val);
+            }
+        }
+        // 保证整数或小数精确两位以内 (平方根立方根结果整数或简单小数)
+        if (!Number.isInteger(answer)) answer = parseFloat(answer.toFixed(2));
+        return { text, answer };
+    }
+
+    // 获取一个题目，并可排除某个特定表达式 (保证左右不同)
+    function getUniqueQuestion(excludeText = null) {
+        let mode = currentMode;
+        let q = generateQuestionByMode(mode);
+        if (excludeText && q.text === excludeText) {
+            for (let i = 0; i < 8; i++) {
+                // 尝试重新生成, 如果混和模式下可微调, 或者换一次模式内变体
+                q = generateQuestionByMode(mode);
+                if (q.text !== excludeText) break;
+                // 极端情况再次强制变动池
+                if (i === 4 && mode === "mixRoot") {
+                    q = generateQuestionByMode(Math.random() < 0.5 ? "sqrt" : "cbrt");
+                }
+            }
+        }
+        return q;
+    }
+
+    // 刷新某个玩家的题目 (保证不和对方当前题目重复)
+    function refreshPlayerQuestion(pid, opponentText) {
+        const p = players[pid];
+        const forbid = opponentText !== undefined ? opponentText : (players[pid === 1 ? 2 : 1].currentQ?.text);
+        let newQ = getUniqueQuestion(forbid);
+        p.currentQ = newQ;
+        p.questionDiv.innerText = newQ.text;
+        // 重置位置到顶部
+        p.posY = 0;
+        p.questionDiv.style.top = "0px";
+        // 清空输入栏
+        p.inputStr = "";
+        updateInputPreview(pid);
+    }
+
+    // 加分并换题 (正确时调用)
+    function addScoreAndNewQuestion(pid) {
+        if (!gameActive) return;
+        players[pid].score++;
+        updateScoreUI(pid);
+        const opponent = players[pid === 1 ? 2 : 1];
+        const oppText = opponent.currentQ ? opponent.currentQ.text : null;
+        refreshPlayerQuestion(pid, oppText);
+    }
+
+    // 触底处理: 不得分，刷新题目
+    function onFallMiss(pid) {
+        if (!gameActive) return;
+        const opponent = players[pid === 1 ? 2 : 1];
+        const oppText = opponent.currentQ ? opponent.currentQ.text : null;
+        refreshPlayerQuestion(pid, oppText);
+    }
+
+    // 更新UI分数
+    function updateScoreUI(pid) {
+        if (pid === 1) scoreP1Span.innerText = players[1].score;
+        else scoreP2Span.innerText = players[2].score;
+    }
+
+    // 更新输入预览区
+    function updateInputPreview(pid) {
+        const p = players[pid];
+        const show = p.inputStr === "" ? "_" : p.inputStr;
+        p.previewSpan.innerText = show;
+    }
+
+    // 提交答案逻辑
+    function handleSubmit(pid) {
+        if (!gameActive) return;
+        const p = players[pid];
+        if (p.inputStr === "") return;
+        const userNum = Number(p.inputStr);
+        if (isNaN(userNum)) return;
+        const correct = p.currentQ.answer;
+        if (Math.abs(userNum - correct) < 0.0001) {
+            // 正确加分，刷新题目
+            addScoreAndNewQuestion(pid);
+        } else {
+            // 错误: 只清空输入框，保留题目等待再次尝试或触底
+            p.inputStr = "";
+            updateInputPreview(pid);
+        }
+    }
+
+    // 清除输入
+    function clearInput(pid) {
+        if (!gameActive) return;
+        players[pid].inputStr = "";
+        updateInputPreview(pid);
+    }
+
+    // 数字/负号输入处理
+    function inputDigit(pid, digit) {
+        if (!gameActive) return;
+        const p = players[pid];
+        if (digit === '-') {
+            // 只有当前输入为空时才允许输入负号
+            if (p.inputStr === "") {
+                p.inputStr = "-";
+                updateInputPreview(pid);
+            }
+        } else {
+            // 普通数字追加
+            p.inputStr = p.inputStr + digit;
+            updateInputPreview(pid);
+        }
+    }
+
+    // ---------- 下落动画 (基于requestAnimationFrame) ----------
+    function animateFall(now) {
+        if (!gameActive) {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+            return;
+        }
+        if (!lastTimestamp) {
+            lastTimestamp = now;
+            animFrameId = requestAnimationFrame(animateFall);
+            return;
+        }
+        let delta = Math.min(0.05, (now - lastTimestamp) / 1000);
+        if (delta <= 0) {
+            lastTimestamp = now;
+            animFrameId = requestAnimationFrame(animateFall);
+            return;
+        }
+        lastTimestamp = now;
+
+        for (let pid of [1, 2]) {
+            const p = players[pid];
+            if (!p.currentQ || !p.questionDiv) continue;
+            const move = fallSpeed * delta;
+            p.posY += move;
+            const questionHeight = p.questionDiv.offsetHeight;
+            const maxBottom = p.zoneHeight - questionHeight;
+            if (p.posY >= maxBottom) {
+                // 触底: 未正确回答，不加分且刷新题目
+                p.posY = 0;
+                onFallMiss(pid);
+                // 重新获取高度避免偏移
+                const newMax = p.zoneHeight - p.questionDiv.offsetHeight;
+                if (p.posY > newMax) p.posY = 0;
+                p.questionDiv.style.top = "0px";
+            } else {
+                p.questionDiv.style.top = p.posY + "px";
+            }
+        }
+        animFrameId = requestAnimationFrame(animateFall);
+    }
+
+    // ---------- 倒计时 ----------
+    function startTimer(seconds) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        remainingSeconds = seconds;
+        timerDisplaySpan.innerText = remainingSeconds;
+        countdownInterval = setInterval(() => {
+            if (!gameActive) return;
+            if (remainingSeconds <= 1) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                gameActive = false;
+                endBattle();
+            } else {
+                remainingSeconds--;
+                timerDisplaySpan.innerText = remainingSeconds;
+            }
+        }, 1000);
+    }
+
+    // 结束战斗，判定胜负高亮
+    function endBattle() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+        lastTimestamp = 0;
+        gameActive = false;
+        const score1 = players[1].score;
+        const score2 = players[2].score;
+        // 清除已有样式
+        cardP1.classList.remove('winner-glow', 'loser-shade');
+        cardP2.classList.remove('winner-glow', 'loser-shade');
+        if (score1 > score2) {
+            cardP1.classList.add('winner-glow');
+            cardP2.classList.add('loser-shade');
+        } else if (score2 > score1) {
+            cardP2.classList.add('winner-glow');
+            cardP1.classList.add('loser-shade');
+        } else {
+            // 平局: 双方都加一点阴影以示结束，不加高亮
+            cardP1.classList.add('loser-shade');
+            cardP2.classList.add('loser-shade');
+        }
+        battleBtn.innerText = '🏁 比赛开始';
+    }
+
+    // ---------- 重置 & 开始新对局 ----------
+    function resetAndStart() {
+        // 停止动画和计时
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        if (countdownInterval) clearInterval(countdownInterval);
+        animFrameId = null;
+        lastTimestamp = 0;
+        gameActive = false;
+        
+        // 获取最新设置
+        currentMode = modeSelect.value;
+        fallSpeed = parseInt(speedSlider.value);
+        settingTimer = parseInt(timerDisplaySpan.innerText);
+        
+        // 重置分数
+        players[1].score = 0;
+        players[2].score = 0;
+        updateScoreUI(1);
+        updateScoreUI(2);
+        
+        // 重置输入和位置
+        for (let pid of [1,2]) {
+            players[pid].inputStr = "";
+            players[pid].posY = 0;
+            updateInputPreview(pid);
+            if (players[pid].questionDiv) players[pid].questionDiv.style.top = "0px";
+        }
+        
+        // 生成双方不同题目（依据当前模式）
+        let q1 = getUniqueQuestion(null);
+        let q2 = getUniqueQuestion(q1.text);
+        players[1].currentQ = q1;
+        players[2].currentQ = q2;
+        players[1].questionDiv.innerText = q1.text;
+        players[2].questionDiv.innerText = q2.text;
+        
+        // 重置高度缓存
+        for (let pid of [1,2]) {
+            const p = players[pid];
+            p.zoneHeight = p.zone.clientHeight;
+            p.posY = 0;
+            p.questionDiv.style.top = "0px";
+        }
+        
+        // 清除所有高亮/阴影样式
+        cardP1.classList.remove('winner-glow', 'loser-shade');
+        cardP2.classList.remove('winner-glow', 'loser-shade');
+        
+        // 激活战斗
+        gameActive = true;
+        startTimer(settingTimer);
+        lastTimestamp = 0;
+        animFrameId = requestAnimationFrame(animateFall);
+        battleBtn.innerText = '🔄 重新开始';
+    }
+    
+    // 调整倒计时(非战斗时)
+    function adjustTimer(delta) {
+        if (gameActive) return;
+        let newVal = parseInt(timerDisplaySpan.innerText) + delta;
+        newVal = Math.min(180, Math.max(15, newVal));
+        timerDisplaySpan.innerText = newVal;
+        settingTimer = newVal;
+    }
+
+    // ---------- 事件绑定 ----------
+    function bindGlobalEvents() {
+        modeSelect.addEventListener('change', () => {
+            if (!gameActive) currentMode = modeSelect.value;
+        });
+        timerMinus.addEventListener('click', () => adjustTimer(-5));
+        timerPlus.addEventListener('click', () => adjustTimer(5));
+        speedSlider.addEventListener('input', (e) => {
+            fallSpeed = parseInt(e.target.value);
+            speedValSpan.innerText = fallSpeed;
+        });
+        battleBtn.addEventListener('click', () => resetAndStart());
+        
+        // 数字键盘委托
+        document.querySelectorAll('.num-btn').forEach(btn => {
+            btn.removeEventListener('click', numClickHandler);
+            btn.addEventListener('click', numClickHandler);
+        });
+        document.querySelectorAll('.submit-btn').forEach(btn => {
+            btn.removeEventListener('click', submitClickHandler);
+            btn.addEventListener('click', submitClickHandler);
+        });
+        document.querySelectorAll('.clear-btn').forEach(btn => {
+            btn.removeEventListener('click', clearClickHandler);
+            btn.addEventListener('click', clearClickHandler);
+        });
+    }
+    
+    function numClickHandler(e) {
+        const btn = e.currentTarget;
+        const digit = btn.getAttribute('data-digit');
+        const clearAttr = btn.getAttribute('data-clear');
+        if (clearAttr !== null) return; // 清除专用
+        if (!digit) return;
+        const parent = btn.closest('.numpad');
+        if (!parent) return;
+        const playerAttr = parent.getAttribute('data-player');
+        if (!playerAttr) return;
+        const pid = parseInt(playerAttr);
+        inputDigit(pid, digit);
+    }
+    
+    function submitClickHandler(e) {
+        const btn = e.currentTarget;
+        const subVal = btn.getAttribute('data-submit');
+        if (subVal) handleSubmit(parseInt(subVal));
+    }
+    
+    function clearClickHandler(e) {
+        const btn = e.currentTarget;
+        const clearVal = btn.getAttribute('data-clear');
+        if (clearVal) clearInput(parseInt(clearVal));
+    }
+    
+    // 初始化DOM引用 & 自适应高度
+    function initDomRefs() {
+        players[1].zone = document.getElementById('fallZone1');
+        players[1].questionDiv = document.getElementById('question1');
+        players[1].previewSpan = document.getElementById('inputPreview1');
+        players[1].card = cardP1;
+        players[2].zone = document.getElementById('fallZone2');
+        players[2].questionDiv = document.getElementById('question2');
+        players[2].previewSpan = document.getElementById('inputPreview2');
+        players[2].card = cardP2;
+        
+        for (let pid of [1,2]) {
+            players[pid].zoneHeight = players[pid].zone.clientHeight;
+            players[pid].posY = 0;
+            players[pid].inputStr = "";
+            updateInputPreview(pid);
+        }
+        // 预置双方不同题目
+        let initQ1 = getUniqueQuestion(null);
+        let initQ2 = getUniqueQuestion(initQ1.text);
+        players[1].currentQ = initQ1;
+        players[2].currentQ = initQ2;
+        players[1].questionDiv.innerText = initQ1.text;
+        players[2].questionDiv.innerText = initQ2.text;
+        players[1].posY = 0;
+        players[2].posY = 0;
+    }
+    
+    // 监听窗口改变重新获取下落区高度
+    window.addEventListener('resize', () => {
+        for (let pid of [1,2]) {
+            const p = players[pid];
+            if (p.zone) {
+                p.zoneHeight = p.zone.clientHeight;
+                const maxY = p.zoneHeight - p.questionDiv.offsetHeight;
+                if (p.posY > maxY) p.posY = Math.max(0, maxY);
+                p.questionDiv.style.top = p.posY + "px";
+            }
+        }
+    });
+    
+    // 启动
+    function init() {
+        initDomRefs();
+        bindGlobalEvents();
+        gameActive = false;
+        battleBtn.innerText = '🏁 比赛开始';
+        // 初始样式
+        cardP1.classList.remove('winner-glow', 'loser-shade');
+        cardP2.classList.remove('winner-glow', 'loser-shade');
+        remainingSeconds = settingTimer;
+        timerDisplaySpan.innerText = settingTimer;
+    }
+    init();
+</script>
+</body>
+</html>
